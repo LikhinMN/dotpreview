@@ -1,69 +1,98 @@
-import Image from "next/image";
+"use client";
+
+import { useState } from "react";
+import Editor from "@monaco-editor/react";
 import styles from "./page.module.css";
 
+type Tab = "sway" | "waybarConfig" | "waybarCss";
+
 export default function Home() {
+  const [activeTab, setActiveTab] = useState<Tab>("sway");
+  
+  const [swayConfig, setSwayConfig] = useState("# Default Sway Config\nset $mod Mod4\ngaps inner 10\ngaps outer 5\n\nfor_window [class=\"Firefox\"] border pixel 2");
+  const [waybarConfig, setWaybarConfig] = useState("{\n  \"layer\": \"top\",\n  \"position\": \"top\",\n  \"modules-left\": [\"sway/workspaces\"],\n  \"modules-center\": [\"clock\"],\n  \"modules-right\": [\"tray\"]\n}");
+  const [waybarCss, setWaybarCss] = useState("* {\n  font-family: monospace;\n}\nwindow#waybar {\n  background-color: rgba(43, 48, 59, 0.5);\n  border-bottom: 3px solid rgba(100, 114, 125, 0.5);\n  color: #ffffff;\n}");
+
+  const getEditorContent = () => {
+    switch (activeTab) {
+      case "sway": return swayConfig;
+      case "waybarConfig": return waybarConfig;
+      case "waybarCss": return waybarCss;
+    }
+  };
+
+  const getEditorLanguage = () => {
+    switch (activeTab) {
+      case "sway": return "shell"; // Sway doesn't have a built-in monaco language, shell is close
+      case "waybarConfig": return "json";
+      case "waybarCss": return "css";
+    }
+  };
+
+  const handleEditorChange = (value: string | undefined) => {
+    if (!value) return;
+    switch (activeTab) {
+      case "sway": setSwayConfig(value); break;
+      case "waybarConfig": setWaybarConfig(value); break;
+      case "waybarCss": setWaybarCss(value); break;
+    }
+  };
+
   return (
-    <div className={styles.page}>
-      <main className={styles.main}>
-        <Image
-          className={styles.logo}
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className={styles.intro}>
-          <h1>
-            To get started, edit the{" "}
-            <code className={styles.code}>page.tsx</code> file.
-          </h1>
-          <p>
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className={styles.ctas}>
-          <a
-            className={styles.primary}
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
+    <main className={styles.main}>
+      <section className={styles.editorPane}>
+        <div className={styles.tabs}>
+          <button 
+            className={`${styles.tab} ${activeTab === "sway" ? styles.activeTab : ""}`}
+            onClick={() => setActiveTab("sway")}
           >
-            <Image
-              className={styles.logo}
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className={styles.secondary}
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
+            config (Sway)
+          </button>
+          <button 
+            className={`${styles.tab} ${activeTab === "waybarConfig" ? styles.activeTab : ""}`}
+            onClick={() => setActiveTab("waybarConfig")}
           >
-            Documentation
-          </a>
+            config (Waybar)
+          </button>
+          <button 
+            className={`${styles.tab} ${activeTab === "waybarCss" ? styles.activeTab : ""}`}
+            onClick={() => setActiveTab("waybarCss")}
+          >
+            style.css
+          </button>
         </div>
-      </main>
-    </div>
+        <div className={styles.editorWrapper}>
+          <Editor
+            height="100%"
+            theme="vs-dark"
+            language={getEditorLanguage()}
+            value={getEditorContent()}
+            onChange={handleEditorChange}
+            options={{
+              minimap: { enabled: false },
+              fontSize: 14,
+              fontFamily: "var(--font-geist-mono)",
+              padding: { top: 16 },
+              scrollBeyondLastLine: false,
+            }}
+          />
+        </div>
+      </section>
+
+      <section className={styles.previewPane}>
+        <div className={styles.previewHeader}>
+          <h2>Live Preview</h2>
+          <div className={styles.actions}>
+            <button className={styles.actionBtn}>Spawn Window</button>
+          </div>
+        </div>
+        <div className={styles.desktopContainer}>
+          {/* We'll implement the actual preview rendering in Phase 3/4 */}
+          <div className={styles.desktopPlaceholder}>
+            <p>Preview rendering will go here.</p>
+          </div>
+        </div>
+      </section>
+    </main>
   );
 }
