@@ -93,6 +93,11 @@ function Waybar({ preview, css }: { preview: ReturnType<typeof parseWaybarConfig
   // We wrap the bar in a div with id "waybar" to match the CSS.
   // The layout of Waybar modules is usually left/center/right.
   const layoutCss = `
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
     #waybar {
       display: flex;
       justify-content: space-between;
