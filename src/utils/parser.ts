@@ -109,9 +109,12 @@ export interface ParsedWaybarConfig {
 
 export function parseWaybarConfig(config: string): ParsedWaybarConfig {
   try {
-    // Strip JSONC comments
-    const jsonStr = config.replace(/\/\*[\s\S]*?\*\/|\/\/.*/g, '');
-    const parsed = JSON.parse(jsonStr);
+    // Strip JSONC comments safely (ignoring URLs inside strings)
+    const jsonStr = config.replace(/\\"|"(?:\\"|[^"])*"|(\/\/.*|\/\*[\s\S]*?\*\/)/g, (m, g) => g ? "" : m);
+    // Also remove trailing commas before closing braces/brackets, which is a common JSONC feature
+    const cleanJson = jsonStr.replace(/,(\s*[}\]])/g, '$1');
+    
+    const parsed = JSON.parse(cleanJson);
     return {
       layer: parsed.layer || 'top',
       position: parsed.position || 'top',

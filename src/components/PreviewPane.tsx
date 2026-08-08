@@ -170,7 +170,15 @@ function Waybar({ preview, css }: { preview: ReturnType<typeof parseWaybarConfig
       case 'workspaces': return '1 2 3 4';
       case 'mode':
       case 'submap': return 'default';
-      default: return m;
+      case 'backlight': return '☀️ 60%';
+      case 'bluetooth': return '🎧 On';
+      case 'temperature': return '🌡️ 45°C';
+      case 'idle_inhibitor': return '👁️';
+      case 'language': return '🇺🇸 EN';
+      case 'keyboard-state': return '🔤 CAPS';
+      default: 
+        if (m.startsWith('custom/')) return '⚙️ ' + name;
+        return m;
     }
   };
 
