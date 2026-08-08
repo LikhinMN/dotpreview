@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Editor from "@monaco-editor/react";
+import { Panel, PanelGroup, PanelResizeHandle } from "react-resizable-panels";
 import styles from "./page.module.css";
 
 type Tab = "sway" | "waybarConfig" | "waybarCss";
@@ -40,59 +41,69 @@ export default function Home() {
 
   return (
     <main className={styles.main}>
-      <section className={styles.editorPane}>
-        <div className={styles.tabs}>
-          <button 
-            className={`${styles.tab} ${activeTab === "sway" ? styles.activeTab : ""}`}
-            onClick={() => setActiveTab("sway")}
-          >
-            config (Sway)
-          </button>
-          <button 
-            className={`${styles.tab} ${activeTab === "waybarConfig" ? styles.activeTab : ""}`}
-            onClick={() => setActiveTab("waybarConfig")}
-          >
-            config (Waybar)
-          </button>
-          <button 
-            className={`${styles.tab} ${activeTab === "waybarCss" ? styles.activeTab : ""}`}
-            onClick={() => setActiveTab("waybarCss")}
-          >
-            style.css
-          </button>
-        </div>
-        <div className={styles.editorWrapper}>
-          <Editor
-            height="100%"
-            theme="vs-dark"
-            language={getEditorLanguage()}
-            value={getEditorContent()}
-            onChange={handleEditorChange}
-            options={{
-              minimap: { enabled: false },
-              fontSize: 14,
-              fontFamily: "var(--font-geist-mono)",
-              padding: { top: 16 },
-              scrollBeyondLastLine: false,
-            }}
-          />
-        </div>
-      </section>
+      <PanelGroup direction="horizontal">
+        <Panel defaultSize={35} minSize={20}>
+          <section className={styles.editorPane}>
+            <div className={styles.tabs}>
+              <button 
+                className={`${styles.tab} ${activeTab === "sway" ? styles.activeTab : ""}`}
+                onClick={() => setActiveTab("sway")}
+              >
+                config (Sway)
+              </button>
+              <button 
+                className={`${styles.tab} ${activeTab === "waybarConfig" ? styles.activeTab : ""}`}
+                onClick={() => setActiveTab("waybarConfig")}
+              >
+                config (Waybar)
+              </button>
+              <button 
+                className={`${styles.tab} ${activeTab === "waybarCss" ? styles.activeTab : ""}`}
+                onClick={() => setActiveTab("waybarCss")}
+              >
+                style.css
+              </button>
+            </div>
+            <div className={styles.editorWrapper}>
+              <Editor
+                height="100%"
+                theme="vs-dark"
+                language={getEditorLanguage()}
+                value={getEditorContent()}
+                onChange={handleEditorChange}
+                options={{
+                  minimap: { enabled: false },
+                  fontSize: 14,
+                  fontFamily: "var(--font-geist-mono)",
+                  padding: { top: 16 },
+                  scrollBeyondLastLine: false,
+                }}
+              />
+            </div>
+          </section>
+        </Panel>
 
-      <section className={styles.previewPane}>
-        <div className={styles.previewHeader}>
-          <h2>Live Preview</h2>
-          <div className={styles.actions}>
-            <button className={styles.actionBtn}>Spawn Window</button>
-          </div>
-        </div>
-        <div className={styles.desktopContainer}>
-          {/* We'll implement the actual preview rendering in Phase 3/4 */}
-          <div className={styles.desktopPlaceholder}>
-            <p>Preview rendering will go here.</p>
-          </div>
-        </div>
-      </section>
+        <PanelResizeHandle className={styles.resizeHandle}>
+          <div className={styles.resizeHandleInner} />
+        </PanelResizeHandle>
+
+        <Panel minSize={30}>
+          <section className={styles.previewPane}>
+            <div className={styles.previewHeader}>
+              <h2>Live Preview</h2>
+              <div className={styles.actions}>
+                <button className={styles.actionBtn}>Spawn Window</button>
+              </div>
+            </div>
+            <div className={styles.desktopContainer}>
+              {/* We'll implement the actual preview rendering in Phase 3/4 */}
+              <div className={styles.desktopPlaceholder}>
+                <p>Preview rendering will go here.</p>
+              </div>
+            </div>
+          </section>
+        </Panel>
+      </PanelGroup>
     </main>
   );
 }
