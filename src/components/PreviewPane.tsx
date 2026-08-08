@@ -1,0 +1,123 @@
+"use client";
+
+import { useMemo, useState } from "react";
+import { parseSwayConfig, parseWaybarConfig } from "../utils/parser";
+import { ShadowDOM } from "./ShadowDOM";
+import styles from "./PreviewPane.module.css";
+
+interface PreviewPaneProps {
+  swayConfigStr: string;
+  waybarConfigStr: string;
+  waybarCssStr: string;
+}
+
+export function PreviewPane({ swayConfigStr, waybarConfigStr, waybarCssStr }: PreviewPaneProps) {
+  const sway = useMemo(() => parseSwayConfig(swayConfigStr), [swayConfigStr]);
+  const waybar = useMemo(() => parseWaybarConfig(waybarConfigStr), [waybarConfigStr]);
+
+  const [windows, setWindows] = useState([{ id: 1, class: "Firefox", title: "Mozilla Firefox" }]);
+
+  const handleSpawn = () => {
+    setWindows([...windows, { id: Date.now(), class: "Alacritty", title: "Terminal" }]);
+  };
+
+  // Convert GTK specific tags to standard HTML for the shadow DOM
+  // Waybar CSS often targets "window#waybar" which isn't standard HTML.
+  const processedCss = useMemo(() => {
+    return waybarCssStr.replace(/window#waybar/g, '#waybar');
+  }, [waybarCssStr]);
+
+  return (
+    <section className={styles.previewPane}>
+      <div className={styles.previewHeader}>
+        <h2>Live Preview</h2>
+        <div className={styles.actions}>
+          <button className={styles.actionBtn} onClick={handleSpawn}>Spawn Window</button>
+        </div>
+      </div>
+      <div className={styles.desktopContainer}>
+        <div className={styles.monitor}>
+          
+          {waybar.position === 'top' && (
+             <Waybar preview={waybar} css={processedCss} />
+          )}
+          
+          <div 
+            className={styles.workspace} 
+            style={{ 
+              paddingTop: sway.gaps.outer,
+              paddingBottom: sway.gaps.outer,
+              paddingLeft: sway.gaps.outer,
+              paddingRight: sway.gaps.outer,
+              gap: sway.gaps.inner 
+            }}
+          >
+            {windows.map((w, index) => {
+              const rule = sway.rules.find(r => r.criteria === `class="${w.class}"`);
+              const borderSize = rule?.border ?? sway.defaultBorder;
+              const isFocused = index === windows.length - 1;
+              const colors = isFocused ? sway.colors.focused : sway.colors.unfocused;
+              
+              return (
+                <div 
+                  key={w.id} 
+                  className={styles.window}
+                  style={{
+                    border: `${borderSize}px solid ${colors.border}`,
+                    backgroundColor: colors.background,
+                    color: colors.text
+                  }}
+                >
+                  <div className={styles.titlebar}>
+                     {w.title}
+                  </div>
+                  <div className={styles.windowContent}>
+                     <p>Mock app content: {w.class}</p>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+
+          {waybar.position === 'bottom' && (
+             <Waybar preview={waybar} css={processedCss} />
+          )}
+
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function Waybar({ preview, css }: { preview: ReturnType<typeof parseWaybarConfig>, css: string }) {
+  // We wrap the bar in a div with id "waybar" to match the CSS.
+  // The layout of Waybar modules is usually left/center/right.
+  const layoutCss = `
+    #waybar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      width: 100%;
+    }
+    .modules-left, .modules-center, .modules-right {
+      display: flex;
+      align-items: center;
+    }
+  `;
+
+  return (
+    <ShadowDOM css={layoutCss + css}>
+      <div id="waybar">
+         <div className="modules-left">
+           {preview.modulesLeft?.map((m, i) => <span key={i} className={`module module-${m}`}>{m}</span>)}
+         </div>
+         <div className="modules-center">
+           {preview.modulesCenter?.map((m, i) => <span key={i} className={`module module-${m}`}>{m}</span>)}
+         </div>
+         <div className="modules-right">
+           {preview.modulesRight?.map((m, i) => <span key={i} className={`module module-${m}`}>{m}</span>)}
+         </div>
+      </div>
+    </ShadowDOM>
+  );
+}

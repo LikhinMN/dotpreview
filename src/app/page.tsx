@@ -3,6 +3,7 @@
 import { useState } from "react";
 import Editor from "@monaco-editor/react";
 import { Panel, Group as PanelGroup, Separator as PanelResizeHandle } from "react-resizable-panels";
+import { PreviewPane } from "../components/PreviewPane";
 import styles from "./page.module.css";
 
 type Tab = "sway" | "waybarConfig" | "waybarCss";
@@ -88,20 +89,11 @@ export default function Home() {
         </PanelResizeHandle>
 
         <Panel minSize={30}>
-          <section className={styles.previewPane}>
-            <div className={styles.previewHeader}>
-              <h2>Live Preview</h2>
-              <div className={styles.actions}>
-                <button className={styles.actionBtn}>Spawn Window</button>
-              </div>
-            </div>
-            <div className={styles.desktopContainer}>
-              {/* We'll implement the actual preview rendering in Phase 3/4 */}
-              <div className={styles.desktopPlaceholder}>
-                <p>Preview rendering will go here.</p>
-              </div>
-            </div>
-          </section>
+          <PreviewPane 
+            swayConfigStr={swayConfig} 
+            waybarConfigStr={waybarConfig} 
+            waybarCssStr={waybarCss} 
+          />
         </Panel>
       </PanelGroup>
     </main>
