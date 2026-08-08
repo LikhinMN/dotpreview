@@ -59,9 +59,12 @@ export function PreviewPane({ swayConfigStr, waybarConfigStr, waybarCssStr }: Pr
         </div>
       </div>
       <div className={styles.desktopContainer}>
-        <div className={styles.monitor}>
+        <div 
+          className={styles.monitor}
+          style={{ flexDirection: (waybar.position === 'left' || waybar.position === 'right') ? 'row' : 'column' }}
+        >
           
-          {waybar.position === 'top' && (
+          {(waybar.position === 'top' || waybar.position === 'left') && (
              <Waybar preview={waybar} css={processedCss} />
           )}
           
@@ -103,7 +106,7 @@ export function PreviewPane({ swayConfigStr, waybarConfigStr, waybarCssStr }: Pr
             })}
           </div>
 
-          {waybar.position === 'bottom' && (
+          {(waybar.position === 'bottom' || waybar.position === 'right') && (
              <Waybar preview={waybar} css={processedCss} />
           )}
 
@@ -123,19 +126,40 @@ function Waybar({ preview, css }: { preview: ReturnType<typeof parseWaybarConfig
       padding: 0;
     }
     #waybar {
-      display: flex;
-      justify-content: space-between;
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
       align-items: center;
     }
-    .modules-left, .modules-center, .modules-right {
+    #waybar.position-left, #waybar.position-right {
+      grid-template-columns: 1fr;
+      grid-template-rows: 1fr auto 1fr;
+      height: 100%;
+    }
+    .modules-left {
       display: flex;
       align-items: center;
+      justify-content: flex-start;
+    }
+    .modules-center {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .modules-right {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+    }
+    #waybar.position-left .modules-left, #waybar.position-right .modules-left,
+    #waybar.position-left .modules-center, #waybar.position-right .modules-center,
+    #waybar.position-left .modules-right, #waybar.position-right .modules-right {
+      flex-direction: column;
     }
   `;
 
   return (
     <ShadowDOM css={layoutCss + css}>
-      <div id="waybar">
+      <div id="waybar" className={`position-${preview.position || 'top'}`}>
          <div className="modules-left">
            {preview.modulesLeft?.map((m, i) => <span key={i} className={`module module-${m}`}>{m}</span>)}
          </div>
