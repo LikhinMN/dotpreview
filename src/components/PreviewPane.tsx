@@ -16,9 +16,17 @@ export function PreviewPane({ swayConfigStr, waybarConfigStr, waybarCssStr }: Pr
   const waybar = useMemo(() => parseWaybarConfig(waybarConfigStr), [waybarConfigStr]);
 
   const [windows, setWindows] = useState([{ id: 1, class: "Firefox", title: "Mozilla Firefox" }]);
+  const [isSpawning, setIsSpawning] = useState(false);
+  const [spawnClass, setSpawnClass] = useState("Firefox");
 
   const handleSpawn = () => {
-    setWindows([...windows, { id: Date.now(), class: "Alacritty", title: "Terminal" }]);
+    if (!spawnClass.trim()) return;
+    setWindows([...windows, { id: Date.now(), class: spawnClass, title: spawnClass }]);
+    setIsSpawning(false);
+  };
+
+  const handleClose = (id: number) => {
+    setWindows(windows.filter(w => w.id !== id));
   };
 
   // Convert GTK specific tags to standard HTML for the shadow DOM
@@ -32,7 +40,22 @@ export function PreviewPane({ swayConfigStr, waybarConfigStr, waybarCssStr }: Pr
       <div className={styles.previewHeader}>
         <h2>Live Preview</h2>
         <div className={styles.actions}>
-          <button className={styles.actionBtn} onClick={handleSpawn}>Spawn Window</button>
+          {isSpawning ? (
+            <div className={styles.spawnForm}>
+              <input 
+                autoFocus
+                className={styles.spawnInput}
+                value={spawnClass}
+                onChange={e => setSpawnClass(e.target.value)}
+                onKeyDown={e => e.key === 'Enter' && handleSpawn()}
+                placeholder="App Class (e.g. Firefox)"
+              />
+              <button className={styles.actionBtn} onClick={handleSpawn}>Add</button>
+              <button className={styles.cancelBtn} onClick={() => setIsSpawning(false)}>Cancel</button>
+            </div>
+          ) : (
+            <button className={styles.actionBtn} onClick={() => setIsSpawning(true)}>Spawn Window</button>
+          )}
         </div>
       </div>
       <div className={styles.desktopContainer}>
@@ -69,7 +92,8 @@ export function PreviewPane({ swayConfigStr, waybarConfigStr, waybarCssStr }: Pr
                   }}
                 >
                   <div className={styles.titlebar}>
-                     {w.title}
+                     <span>{w.title}</span>
+                     <button className={styles.closeBtn} onClick={() => handleClose(w.id)}>✕</button>
                   </div>
                   <div className={styles.windowContent}>
                      <p>Mock app content: {w.class}</p>

@@ -83,6 +83,9 @@
   background-color: inherit;
   color: inherit;
   border-bottom: 1px solid rgba(0,0,0,0.2);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
 }
 
 .windowContent {
@@ -90,4 +93,53 @@
   padding: 12px;
   font-size: 13px;
   background-color: rgba(0,0,0,0.2);
+}
+
+.spawnForm {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.spawnInput {
+  background-color: var(--bg-primary);
+  border: 1px solid var(--border-color);
+  border-radius: 4px;
+  padding: 6px 10px;
+  color: var(--text-primary);
+  font-size: 13px;
+  outline: none;
+  width: 180px;
+}
+
+.spawnInput:focus {
+  border-color: var(--accent);
+}
+
+.cancelBtn {
+  background-color: transparent;
+  color: var(--text-secondary);
+  padding: 6px 10px;
+  font-size: 13px;
+  font-weight: 500;
+  transition: color 0.2s ease;
+}
+
+.cancelBtn:hover {
+  color: var(--text-primary);
+}
+
+.closeBtn {
+  background: transparent;
+  color: inherit;
+  opacity: 0.5;
+  font-size: 12px;
+  padding: 2px 4px;
+  border-radius: 3px;
+  transition: all 0.2s ease;
+}
+
+.closeBtn:hover {
+  opacity: 1;
+  background-color: rgba(255, 0, 0, 0.2);
 }
