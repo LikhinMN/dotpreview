@@ -161,13 +161,22 @@ function Waybar({ preview, css }: { preview: ReturnType<typeof parseWaybarConfig
     <ShadowDOM css={layoutCss + css}>
       <div id="waybar" className={`position-${preview.position || 'top'}`}>
          <div className="modules-left">
-           {preview.modulesLeft?.map((m, i) => <span key={i} className={`module module-${m}`}>{m}</span>)}
+           {preview.modulesLeft?.map((m, i) => {
+             const id = m.replace(/.*\//, '').replace(/#.*/, '');
+             return <span key={i} id={id} className={`module module-${m.replace(/\//g, '-')}`}>{m}</span>;
+           })}
          </div>
          <div className="modules-center">
-           {preview.modulesCenter?.map((m, i) => <span key={i} className={`module module-${m}`}>{m}</span>)}
+           {preview.modulesCenter?.map((m, i) => {
+             const id = m.replace(/.*\//, '').replace(/#.*/, '');
+             return <span key={i} id={id} className={`module module-${m.replace(/\//g, '-')}`}>{m}</span>;
+           })}
          </div>
          <div className="modules-right">
-           {preview.modulesRight?.map((m, i) => <span key={i} className={`module module-${m}`}>{m}</span>)}
+           {preview.modulesRight?.map((m, i) => {
+             const id = m.replace(/.*\//, '').replace(/#.*/, '');
+             return <span key={i} id={id} className={`module module-${m.replace(/\//g, '-')}`}>{m}</span>;
+           })}
          </div>
       </div>
     </ShadowDOM>
