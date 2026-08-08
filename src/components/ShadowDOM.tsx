@@ -21,7 +21,7 @@ export function ShadowDOM({ css, children }: ShadowDOMProps) {
   }, []);
 
   return (
-    <div ref={hostRef} style={{ width: '100%', display: 'flex', flexDirection: 'column' }}>
+    <div ref={hostRef} style={{ display: 'flex', flexDirection: 'column' }}>
       {shadowRoot && createPortal(
         <>
           <style>{css}</style>
