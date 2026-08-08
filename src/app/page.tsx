@@ -11,9 +11,72 @@ type Tab = "sway" | "waybarConfig" | "waybarCss";
 export default function Home() {
   const [activeTab, setActiveTab] = useState<Tab>("sway");
   
-  const [swayConfig, setSwayConfig] = useState("# Default Sway Config\nset $mod Mod4\ngaps inner 10\ngaps outer 5\n\nfor_window [class=\"Firefox\"] border pixel 2");
-  const [waybarConfig, setWaybarConfig] = useState("{\n  \"layer\": \"top\",\n  \"position\": \"top\",\n  \"modules-left\": [\"sway/workspaces\"],\n  \"modules-center\": [\"clock\"],\n  \"modules-right\": [\"tray\"]\n}");
-  const [waybarCss, setWaybarCss] = useState("* {\n  font-family: monospace;\n}\nwindow#waybar {\n  background-color: rgba(43, 48, 59, 0.5);\n  border-bottom: 3px solid rgba(100, 114, 125, 0.5);\n  color: #ffffff;\n}");
+  const [swayConfig, setSwayConfig] = useState(`# --- DotPreview Premium Rice (Catppuccin) ---
+# Play around with variables to see live updates!
+set $base      #24273a
+set $surface0  #363a4f
+set $text      #cad3f5
+set $mauve     #c6a0f6
+set $pink      #f5bde6
+set $rosewater #f4dbd6
+set $red       #ed8796
+
+# Desktop Layout
+gaps inner 12
+gaps outer 16
+default_border pixel 3
+
+# Colors:                 border     bground  text   indicator  child_border
+client.focused            $mauve     $base    $text  $rosewater $mauve
+client.unfocused          $surface0  $base    $text  $rosewater $surface0
+
+# Window Rules (Spawn 'Firefox' or 'Spotify'!)
+for_window [class="Firefox"] border pixel 4
+for_window [class="Spotify"] border pixel 1`);
+  
+  const [waybarConfig, setWaybarConfig] = useState(`{
+  "layer": "top",
+  "position": "top",
+  "height": 40,
+  "modules-left": ["sway/workspaces", "sway/mode"],
+  "modules-center": ["clock"],
+  "modules-right": ["network", "pulseaudio", "battery", "tray"]
+}`);
+  
+  const [waybarCss, setWaybarCss] = useState(`* {
+  font-family: monospace;
+  font-size: 14px;
+}
+
+window#waybar {
+  background-color: rgba(36, 39, 58, 0.85);
+  color: #cad3f5;
+  border-radius: 12px;
+  margin: 12px 16px;
+  padding: 6px 12px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+}
+
+.module {
+  padding: 4px 16px;
+  margin: 0 4px;
+  border-radius: 8px;
+  background-color: #363a4f;
+  transition: all 0.3s ease;
+  cursor: pointer;
+}
+
+.module:hover {
+  background-color: #c6a0f6;
+  color: #24273a;
+  box-shadow: 0 4px 8px rgba(198, 160, 246, 0.3);
+}
+
+.module-sway\\/workspaces {
+  background-color: #8aadf4;
+  color: #24273a;
+  font-weight: bold;
+}`);
 
   const getEditorContent = () => {
     switch (activeTab) {

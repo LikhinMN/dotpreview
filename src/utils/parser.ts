@@ -26,9 +26,28 @@ export function parseSwayConfig(config: string): ParsedSwayConfig {
   };
 
   const lines = config.split('\n');
-  for (const line of lines) {
-    const trimmed = line.trim();
+  const variables: Record<string, string> = {};
+
+  for (let line of lines) {
+    let trimmed = line.trim();
     if (trimmed.startsWith('#') || trimmed.length === 0) continue;
+
+    // Extract variables
+    if (trimmed.startsWith('set ')) {
+      // e.g. set $mod Mod4
+      // e.g. set $mauve #c6a0f6
+      const parts = trimmed.split(/\s+/);
+      if (parts.length >= 3) {
+        variables[parts[1]] = parts[2];
+      }
+      continue;
+    }
+
+    // Substitute variables in the line
+    // Regex matches variables like $var (word characters)
+    trimmed = trimmed.replace(/\$[a-zA-Z0-9_]+/g, (match) => {
+      return variables[match] !== undefined ? variables[match] : match;
+    });
 
     // Parse gaps
     if (trimmed.startsWith('gaps inner')) {

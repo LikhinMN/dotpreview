@@ -66,6 +66,7 @@
   flex: 1;
   display: flex;
   flex-direction: row; /* Simulate horizontal tiling */
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 .window {
@@ -74,6 +75,7 @@
   flex-direction: column;
   box-shadow: 0 4px 12px rgba(0,0,0,0.3);
   overflow: hidden;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 .titlebar {
