@@ -126,7 +126,6 @@ function Waybar({ preview, css }: { preview: ReturnType<typeof parseWaybarConfig
       display: flex;
       justify-content: space-between;
       align-items: center;
-      width: 100%;
     }
     .modules-left, .modules-center, .modules-right {
       display: flex;
