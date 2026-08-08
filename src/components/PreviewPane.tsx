@@ -157,25 +157,42 @@ function Waybar({ preview, css }: { preview: ReturnType<typeof parseWaybarConfig
     }
   `;
 
+  const getMockContent = (m: string) => {
+    const name = m.replace(/.*\//, '').replace(/#.*/, '');
+    switch (name) {
+      case 'clock': return '14:30';
+      case 'battery': return '🔋 85%';
+      case 'network': return '🌐 WLAN';
+      case 'pulseaudio': return '🔊 75%';
+      case 'cpu': return '💻 12%';
+      case 'memory': return '🧠 4GB';
+      case 'tray': return '🔽';
+      case 'workspaces': return '1 2 3 4';
+      case 'mode':
+      case 'submap': return 'default';
+      default: return m;
+    }
+  };
+
   return (
     <ShadowDOM css={layoutCss + css}>
       <div id="waybar" className={`position-${preview.position || 'top'}`}>
          <div className="modules-left">
            {preview.modulesLeft?.map((m, i) => {
              const id = m.replace(/.*\//, '').replace(/#.*/, '');
-             return <span key={i} id={id} className={`module module-${m.replace(/\//g, '-')}`}>{m}</span>;
+             return <span key={i} id={id} className={`module module-${m.replace(/\//g, '-')}`}>{getMockContent(m)}</span>;
            })}
          </div>
          <div className="modules-center">
            {preview.modulesCenter?.map((m, i) => {
              const id = m.replace(/.*\//, '').replace(/#.*/, '');
-             return <span key={i} id={id} className={`module module-${m.replace(/\//g, '-')}`}>{m}</span>;
+             return <span key={i} id={id} className={`module module-${m.replace(/\//g, '-')}`}>{getMockContent(m)}</span>;
            })}
          </div>
          <div className="modules-right">
            {preview.modulesRight?.map((m, i) => {
              const id = m.replace(/.*\//, '').replace(/#.*/, '');
-             return <span key={i} id={id} className={`module module-${m.replace(/\//g, '-')}`}>{m}</span>;
+             return <span key={i} id={id} className={`module module-${m.replace(/\//g, '-')}`}>{getMockContent(m)}</span>;
            })}
          </div>
       </div>
