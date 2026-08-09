@@ -32,7 +32,30 @@ export function PreviewPane({ swayConfigStr, waybarConfigStr, waybarCssStr }: Pr
   // Convert GTK specific tags to standard HTML for the shadow DOM
   // Waybar CSS often targets "window#waybar" which isn't standard HTML.
   const processedCss = useMemo(() => {
-    return waybarCssStr.replace(/window#waybar/g, '#waybar');
+    let css = waybarCssStr;
+    const defineColorRegex = /@define-color\s+([\w-]+)\s+([^;]+);/g;
+    let match;
+    const definedColors = new Set<string>();
+    let rootVars = "";
+    
+    while ((match = defineColorRegex.exec(css)) !== null) {
+      const [, name, value] = match;
+      definedColors.add(name);
+      rootVars += `  --${name}: ${value};\n`;
+    }
+    
+    css = css.replace(/@([\w-]+)/g, (fullMatch, name) => {
+      if (definedColors.has(name)) {
+        return `var(--${name})`;
+      }
+      return fullMatch;
+    });
+
+    if (rootVars) {
+      css = `:root {\n${rootVars}}\n` + css;
+    }
+
+    return css.replace(/window#waybar/g, '#waybar');
   }, [waybarCssStr]);
 
   return (

@@ -1,3 +1,5 @@
+import { parse as parseJsonc } from 'jsonc-parser';
+
 export interface ParsedSwayConfig {
   gaps: {
     inner: number;
@@ -9,9 +11,44 @@ export interface ParsedSwayConfig {
     unfocused: { border: string; background: string; text: string };
   };
   rules: Array<{
-    criteria: string; // e.g. class="Firefox"
+    criteria: string;
     border?: number;
   }>;
+}
+
+function stripComments(line: string): string {
+  let inDoubleQuote = false;
+  let inSingleQuote = false;
+  let escapeNext = false;
+  for (let i = 0; i < line.length; i++) {
+    const char = line[i];
+    if (escapeNext) {
+      escapeNext = false;
+      continue;
+    }
+    if (char === '\\') {
+      escapeNext = true;
+      continue;
+    }
+    if (char === '"' && !inSingleQuote) {
+      inDoubleQuote = !inDoubleQuote;
+    }
+    if (char === "'" && !inDoubleQuote) {
+      inSingleQuote = !inSingleQuote;
+    }
+    if (char === '#' && !inDoubleQuote && !inSingleQuote) {
+      return line.slice(0, i).trim();
+    }
+  }
+  return line.trim();
+}
+
+function stripQuotes(val: string): string {
+  if (!val) return val;
+  if ((val.startsWith('"') && val.endsWith('"')) || (val.startsWith("'") && val.endsWith("'"))) {
+    return val.slice(1, -1);
+  }
+  return val;
 }
 
 export function parseSwayConfig(config: string): ParsedSwayConfig {
@@ -25,63 +62,59 @@ export function parseSwayConfig(config: string): ParsedSwayConfig {
     rules: []
   };
 
-  const lines = config.split('\n');
+  const rawLines = config.split('\n');
+  const lines: string[] = [];
+  
+  // Handle line continuations
+  let currentLine = "";
+  for (let line of rawLines) {
+    if (line.endsWith('\\')) {
+      currentLine += line.slice(0, -1) + " ";
+    } else {
+      currentLine += line;
+      lines.push(currentLine);
+      currentLine = "";
+    }
+  }
+
   const variables: Record<string, string> = {};
 
   for (let line of lines) {
-    let trimmed = line.trim();
-    if (trimmed.startsWith('#') || trimmed.length === 0) continue;
+    const stripped = stripComments(line).trim();
+    if (!stripped) continue;
 
-    // Extract variables
-    if (trimmed.startsWith('set ')) {
-      // e.g. set $mod Mod4
-      // e.g. set $mauve #c6a0f6
-      const parts = trimmed.split(/\s+/);
-      if (parts.length >= 3) {
-        variables[parts[1]] = parts[2];
-      }
-      continue;
+    // Substitute variables (sort by length descending to prevent $color matching inside $color_light)
+    let substituted = stripped;
+    const sortedVars = Object.keys(variables).sort((a, b) => b.length - a.length);
+    for (const v of sortedVars) {
+      substituted = substituted.split(v).join(variables[v]);
     }
 
-    // Substitute variables in the line
-    // Regex matches variables like $var (word characters)
-    trimmed = trimmed.replace(/\$[a-zA-Z0-9_]+/g, (match) => {
-      return variables[match] !== undefined ? variables[match] : match;
-    });
+    const parts = substituted.split(/\s+/);
+    if (parts.length === 0) continue;
 
-    // Parse gaps
-    if (trimmed.startsWith('gaps inner')) {
-      const parts = trimmed.split(/\s+/);
-      result.gaps.inner = parseInt(parts[2], 10) || 0;
-    } else if (trimmed.startsWith('gaps outer')) {
-      const parts = trimmed.split(/\s+/);
-      result.gaps.outer = parseInt(parts[2], 10) || 0;
-    }
-    
-    // Parse default border
-    else if (trimmed.startsWith('default_border pixel')) {
-      const parts = trimmed.split(/\s+/);
-      result.defaultBorder = parseInt(parts[2], 10) || 0;
-    }
+    const cmd = parts[0];
 
-    // Parse colors
-    else if (trimmed.startsWith('client.focused ')) {
-      const parts = trimmed.split(/\s+/);
-      if (parts.length >= 4) {
-        result.colors.focused = { border: parts[1], background: parts[2], text: parts[3] };
-      }
+    if (cmd === 'set' && parts.length >= 3) {
+      const varName = parts[1];
+      const varValue = stripQuotes(parts.slice(2).join(' '));
+      variables[varName] = varValue;
     }
-    else if (trimmed.startsWith('client.unfocused ')) {
-      const parts = trimmed.split(/\s+/);
-      if (parts.length >= 4) {
-        result.colors.unfocused = { border: parts[1], background: parts[2], text: parts[3] };
-      }
+    else if (cmd === 'gaps') {
+      if (parts[1] === 'inner') result.gaps.inner = parseInt(parts[2], 10) || 0;
+      else if (parts[1] === 'outer') result.gaps.outer = parseInt(parts[2], 10) || 0;
     }
-
-    // Parse rules
-    else if (trimmed.startsWith('for_window')) {
-      // for_window [class="Firefox"] border pixel 2
-      const match = trimmed.match(/for_window\s+\[(.*?)\]\s+(.*)/);
+    else if (cmd === 'default_border') {
+      if (parts[1] === 'pixel') result.defaultBorder = parseInt(parts[2], 10) || 0;
+    }
+    else if (cmd === 'client.focused' && parts.length >= 4) {
+      result.colors.focused = { border: stripQuotes(parts[1]), background: stripQuotes(parts[2]), text: stripQuotes(parts[3]) };
+    }
+    else if (cmd === 'client.unfocused' && parts.length >= 4) {
+      result.colors.unfocused = { border: stripQuotes(parts[1]), background: stripQuotes(parts[2]), text: stripQuotes(parts[3]) };
+    }
+    else if (cmd === 'for_window') {
+      const match = substituted.match(/for_window\s+\[(.*?)\]\s+(.*)/);
       if (match) {
         const criteria = match[1];
         const command = match[2];
@@ -109,19 +142,17 @@ export interface ParsedWaybarConfig {
 
 export function parseWaybarConfig(config: string): ParsedWaybarConfig {
   try {
-    // Strip JSONC comments safely (ignoring URLs inside strings)
-    const jsonStr = config.replace(/\\"|"(?:\\"|[^"])*"|(\/\/.*|\/\*[\s\S]*?\*\/)/g, (m, g) => g ? "" : m);
-    // Also remove trailing commas before closing braces/brackets, which is a common JSONC feature
-    const cleanJson = jsonStr.replace(/,(\s*[}\]])/g, '$1');
-    
-    const parsed = JSON.parse(cleanJson);
+    let parsed = parseJsonc(config);
+    if (Array.isArray(parsed)) {
+      parsed = parsed[0] || {};
+    }
     return {
-      layer: parsed.layer || 'top',
-      position: parsed.position || 'top',
-      modulesLeft: parsed["modules-left"] || [],
-      modulesCenter: parsed["modules-center"] || [],
-      modulesRight: parsed["modules-right"] || [],
-      height: parsed.height || 30,
+      layer: parsed?.layer || 'top',
+      position: parsed?.position || 'top',
+      modulesLeft: parsed?.["modules-left"] || [],
+      modulesCenter: parsed?.["modules-center"] || [],
+      modulesRight: parsed?.["modules-right"] || [],
+      height: parsed?.height || 30,
     };
   } catch (e) {
     return { modulesLeft: [], modulesCenter: [], modulesRight: [], height: 30 };

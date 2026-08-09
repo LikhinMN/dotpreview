@@ -13,7 +13,7 @@ export default function Home() {
   
   const [swayConfig, setSwayConfig] = useState(`# --- DotPreview Premium Rice (Catppuccin) ---
 # Play around with variables to see live updates!
-set $base      #24273a
+set $base      "#24273a" # Base color with quotes
 set $surface0  #363a4f
 set $text      #cad3f5
 set $mauve     #c6a0f6
@@ -22,7 +22,8 @@ set $rosewater #f4dbd6
 set $red       #ed8796
 
 # Desktop Layout
-gaps inner 12
+gaps inner \\
+  12
 gaps outer 16
 default_border pixel 3
 
@@ -34,23 +35,32 @@ client.unfocused          $surface0  $base    $text  $rosewater $surface0
 for_window [class="Firefox"] border pixel 4
 for_window [class="Spotify"] border pixel 1`);
   
-  const [waybarConfig, setWaybarConfig] = useState(`{
-  "layer": "top",
-  "position": "top",
-  "height": 40,
-  "modules-left": ["sway/workspaces", "sway/mode"],
-  "modules-center": ["clock"],
-  "modules-right": ["network", "pulseaudio", "battery", "tray"]
-}`);
+  const [waybarConfig, setWaybarConfig] = useState(`[
+  // Main Bar
+  {
+    "layer": "top",
+    "position": "top",
+    "height": 40,
+    "modules-left": ["sway/workspaces", "sway/mode"],
+    "modules-center": ["clock"],
+    /* Trailing comma testing */
+    "modules-right": ["network", "pulseaudio", "battery", "tray"],
+  }
+]`);
   
-  const [waybarCss, setWaybarCss] = useState(`* {
+  const [waybarCss, setWaybarCss] = useState(`@define-color base #24273a;
+@define-color text #cad3f5;
+@define-color hover #c6a0f6;
+@define-color module_bg #363a4f;
+
+* {
   font-family: monospace;
   font-size: 14px;
 }
 
 window#waybar {
-  background-color: rgba(36, 39, 58, 0.85);
-  color: #cad3f5;
+  background-color: @base;
+  color: @text;
   border-radius: 12px;
   margin: 12px 16px;
   padding: 6px 12px;
@@ -61,20 +71,20 @@ window#waybar {
   padding: 4px 16px;
   margin: 0 4px;
   border-radius: 8px;
-  background-color: #363a4f;
+  background-color: @module_bg;
   transition: all 0.3s ease;
   cursor: pointer;
 }
 
 .module:hover {
-  background-color: #c6a0f6;
-  color: #24273a;
+  background-color: @hover;
+  color: @base;
   box-shadow: 0 4px 8px rgba(198, 160, 246, 0.3);
 }
 
 .module-sway\\/workspaces {
   background-color: #8aadf4;
-  color: #24273a;
+  color: @base;
   font-weight: bold;
 }`);
 
